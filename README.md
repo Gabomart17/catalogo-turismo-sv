@@ -1,58 +1,92 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🇸🇻 Catálogo Turístico de El Salvador
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicación web desarrollada en **Laravel** siguiendo el patrón arquitectónico **MVC** (Modelo-Vista-Controlador). Permite explorar destinos turísticos de El Salvador, ver el detalle de cada uno, y enviar un formulario de contacto para solicitar más información.
 
-## About Laravel
+Proyecto realizado como tarea evaluada para **[nombre de tu academia/curso]** — Implementación del Patrón MVC: Mapeo del Ciclo de Vida de una Petición y Flujo de Datos en Laravel.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🧰 Tecnologías
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Laravel 13
+- PHP 8.3
+- Blade (motor de plantillas)
+- Docker y Docker Compose
+- Datos de prueba en formato JSON (sin base de datos)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 🚀 Instalación
 
-## Learning Laravel
+El proyecto está completamente dockerizado — no necesitás instalar PHP, Composer ni Laravel en tu máquina, solo **Docker Desktop**.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+1. Cloná el repositorio:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+   git clone https://github.com/Gabomart17/catalogo-turismo-sv.git
+   cd catalogo-turismo-sv
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+2. Construí la imagen de Docker:
 
-## Contributing
+```bash
+   docker compose build
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+3. Levantá el contenedor:
 
-## Code of Conduct
+```bash
+   docker compose up
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+4. Abrí en el navegador:
+   http://localhost:8000/lugares
 
-## Security Vulnerabilities
+> Nota: el proyecto ya viene con las dependencias de Laravel (`vendor/`) instaladas dentro del repositorio, así que no es necesario correr `composer install` por separado.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## 🧭 Rutas disponibles
 
-## License
+| Ruta            | Método | Descripción                               |
+| --------------- | ------ | ----------------------------------------- |
+| `/lugares`      | GET    | Lista todos los lugares turísticos        |
+| `/lugares/{id}` | GET    | Muestra el detalle de un lugar específico |
+| `/contacto`     | GET    | Muestra el formulario de contacto         |
+| `/contacto`     | POST   | Procesa el envío del formulario           |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 🏗️ Flujo MVC implementado
+
+La aplicación sigue el ciclo de vida estándar de una petición HTTP en Laravel:
+
+Navegador → Request → Router (routes/web.php) → Controller (LugarController)
+→ Model (Lugar) → Controller → View (Blade) → Response → Navegador
+
+**Modelo (`app/Models/Lugar.php`)**
+En lugar de usar Eloquent con base de datos, el modelo lee y filtra los datos directamente desde un archivo JSON (`storage/app/data/lugares.json`) mediante los métodos `all()` (lista completa) y `find($id)` (búsqueda por id). Esto mantiene la responsabilidad del modelo enfocada solo en el acceso a datos, sin importar el origen.
+
+**Controlador (`app/Http/Controllers/LugarController.php`)**
+Coordina las peticiones: solicita los datos al Modelo, valida casos como "lugar no encontrado" (`abort(404)`), procesa los datos del formulario de contacto (`Request`), y decide qué Vista renderizar con qué datos.
+
+**Vistas (`resources/views/lugares/*.blade.php`)**
+
+- `index.blade.php`: listado de lugares en tarjetas.
+- `show.blade.php`: detalle de un lugar.
+- `contacto.blade.php`: formulario de contacto.
+- `contacto-confirmacion.blade.php`: confirmación tras el envío.
+
+**Rutas (`routes/web.php`)**
+Define qué URL y método HTTP dispara qué método del controlador, incluyendo el parámetro dinámico `{id}` para el detalle de cada lugar.
+
+## 📂 Datos de prueba
+
+El archivo `storage/app/data/lugares.json` contiene los lugares turísticos usados como fuente de datos, cada uno con: `id`, `titulo`, `departamento`, `categoria`, `precio`, `descripcion` e `imagen`.
+
+## 📸 Capturas de pantalla
+
+### Listado de lugares
+
+![Catalogo](image.png)
+
+### Detalle de un lugar
+
+![Descripcion](image-1.png)
+
+### Formulario de contacto
+
+![Reserva](image-2.png)
+![Comprobantre](image-3.png)
