@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    container_name: catalogo-turismo-app
+    # Esto conecta la carpeta de tu proyecto (en tu compu) con /var/www/html
+    # (dentro del contenedor). Cualquier archivo que edites en tu compu
+    # se refleja al instante dentro del contenedor, y viceversa.
+    volumes:
+      - .:/var/www/html
+    ports:
+      # host:contenedor -> abrís localhost:8000 en tu navegador
+      - "8000:8000"
+    # Comando que se ejecuta cuando el contenedor arranca
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    tty: true
